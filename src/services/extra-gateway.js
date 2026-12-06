@@ -18,7 +18,8 @@ const ALLOWED_HOSTS = new Set([
   'web-api.gryphline.com',
   'as.gryphline.com',
   'zonai.skport.com',
-  'www.pockettactics.com'
+  'www.pockettactics.com',
+  'hoyo-codes.seria.moe'
 ]);
 
 const TIMEOUT_MS = 15000;
@@ -199,9 +200,34 @@ export function parseCodePage(html) {
   return out;
 }
 
-export async function fetchManualCodeDetails(gameConfig) {
-  if (!gameConfig?.codeSourceUrl) return [];
-  const resp = await guardedFetch(gameConfig.codeSourceUrl, {
+const CODE_RE = /^[A-Z0-9]{4,30}$/;
+
+// Community-maintained list (same API the stock games use). Pocket Tactics lags
+// behind (e.g. 4 of 13 Petit Planet codes on 2026-12-06), so both are merged.
+async function fetchHoyoCodesApi(param) {
+  const resp = await guardedFetch(`https://hoyo-codes.seria.moe/codes?game=${encodeURIComponent(param)}`, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store'
+  });
+  if (!resp.ok) throw new Error(`HTTP_ERROR_${resp.status}`);
+  const text = await resp.text();
+  if (text.length > MAX_PAGE_BYTES) throw new Error('SECURITY_ERROR: Code list too large.');
+  const data = JSON.parse(text);
+  const raw = Array.isArray(data) ? data : (Array.isArray(data?.codes) ? data.codes : []);
+  const out = [];
+  for (const item of raw) {
+    const code = String(typeof item === 'string' ? item : item?.code || '').trim().toUpperCase();
+    const status = typeof item === 'object' && item?.status ? String(item.status).toLowerCase() : 'ok';
+    if (!CODE_RE.test(code) || !['ok', 'active', 'valid'].includes(status)) continue;
+    const reward = typeof item?.rewards === 'string' ? item.rewards.trim().slice(0, 160) : '';
+    out.push({ code, reward });
+  }
+  return out;
+}
+
+async function fetchCodePage(url) {
+  const resp = await guardedFetch(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     cache: 'no-store'
@@ -213,7 +239,28 @@ export async function fetchManualCodeDetails(gameConfig) {
   if (text.length > MAX_PAGE_BYTES) {
     throw new Error('SECURITY_ERROR: Code page too large.');
   }
-  const list = parseCodePage(text);
+  return parseCodePage(text);
+}
+
+export async function fetchManualCodeDetails(gameConfig) {
+  const sources = [];
+  if (gameConfig?.hoyoCodesParam) sources.push(fetchHoyoCodesApi(gameConfig.hoyoCodesParam));
+  if (gameConfig?.codeSourceUrl) sources.push(fetchCodePage(gameConfig.codeSourceUrl));
+  if (sources.length === 0) return [];
+
+  const results = await Promise.allSettled(sources);
+  const ok = results.filter(r => r.status === 'fulfilled');
+  if (ok.length === 0) throw results[0].reason;
+
+  const byCode = new Map();
+  for (const r of ok) {
+    for (const d of r.value) {
+      const prev = byCode.get(d.code);
+      if (!prev) byCode.set(d.code, { ...d });
+      else if (!prev.reward && d.reward) prev.reward = d.reward;
+    }
+  }
+  const list = [...byCode.values()];
   if (list.length > 60) {
     throw new Error('SECURITY_ERROR: Too many codes parsed.');
   }

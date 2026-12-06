@@ -131,6 +131,7 @@ export const GAMES = Object.freeze({
     // Web redemption (planet.hoyoverse.com/redeem) uses the shared cdkey API with game_biz hyg_global.
     exchangeHost: 'https://sg-public-api.hoyoverse.com',
     exchangePath: '/common/apicdkey/api/webExchangeCdkey',
+    hoyoCodesParam: 'hyg',
     codeSourceUrl: 'https://www.pockettactics.com/petit-planet/codes',
     actId: 'e202611201450041',
     signGameHeader: 'hyg',
