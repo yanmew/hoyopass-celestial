@@ -23,6 +23,7 @@
     "https://sg-hk4e-api.hoyolab.com/*",
     "https://sg-hkrpg-api.hoyoverse.com/*",
     "https://sg-public-api.hoyoverse.com/*",
+    "https://hyg-sdk-os.hoyoverse.com/*",
     "https://sg-public-api.hoyolab.com/*",
     "https://public-operation-nap.hoyoverse.com/*",
     "https://sg-act-nap-api.hoyoverse.com/*",
@@ -50,7 +51,7 @@
     "declarativeNetRequestWithHostAccess"
   ],
   "short_name": "HoYoPass",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "declarative_net_request": {
     "rule_resources": [
       {

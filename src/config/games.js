@@ -128,8 +128,9 @@ export const GAMES = Object.freeze({
     // Fork: no role lookup (game_biz not exposed); check-in endpoint verified against
     // torikushiii/hoyolab-auto (act_id e202611201450041, x-rpc-signgame: hyg).
     skipRoleCheck: true,
-    // Web redemption (planet.hoyoverse.com/redeem) uses the shared cdkey API with game_biz hyg_global.
-    exchangeHost: 'https://sg-public-api.hoyoverse.com',
+    // Web redemption: planet.hoyoverse.com/redeem loads gs.hoyoverse.com/lib/web-cdkey-exchange/hyg,
+    // whose CDKEY_API_CONFIG maps hyg_global to hyg-sdk-os (not the shared sg-public-api).
+    exchangeHost: 'https://hyg-sdk-os.hoyoverse.com',
     exchangePath: '/common/apicdkey/api/webExchangeCdkey',
     hoyoCodesParam: 'hyg',
     codeSourceUrl: 'https://www.pockettactics.com/petit-planet/codes',

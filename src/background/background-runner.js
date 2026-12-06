@@ -618,6 +618,14 @@ export function createBackgroundRunner(adapter) {
       }
       if (outcome.codeStatus === 'SUCCESS') {
         redeemedCount++;
+      } else if (outcome.codeStatus === 'RETRY') {
+        // Fork: surface unexpected API answers instead of retrying silently.
+        await store.addExecutionLog({
+          type: 'WARN',
+          category: 'CODE',
+          gameKey,
+          message: `${gameName}: ${cdkey} failed (${String(res.apiMessage || res.status || 'unknown').slice(0, 80)} [retcode: ${res.retcode}])`
+        });
       }
 
       await gateway.sendGAEvent('code_redeem_result', {
@@ -1163,6 +1171,15 @@ export function createBackgroundRunner(adapter) {
     const { fork_last_version: lastVersion } = await chrome.storage.local.get('fork_last_version');
     if (lastVersion !== version) {
       await chrome.storage.local.set({ fork_last_version: version });
+      // 1.4.5: Petit Planet codes failed against the wrong cdkey host; let them retry.
+      const ppKey = 'redeemed_hyg_global';
+      const { [ppKey]: ppRedeemed } = await chrome.storage.local.get(ppKey);
+      if (ppRedeemed && typeof ppRedeemed === 'object') {
+        for (const [code, entry] of Object.entries(ppRedeemed)) {
+          if (entry && (entry.s === 4 || entry.s === 5)) delete ppRedeemed[code];
+        }
+        await chrome.storage.local.set({ [ppKey]: ppRedeemed });
+      }
       const settings = await store.getSettings();
       if (settings.optInAccepted && settings.autoRedeemEnabled) {
         await runFlow('REDEEM', 'MANUAL').catch(() => {});
