@@ -504,19 +504,21 @@ export function createPopupController(adapter) {
         retcode: 0,
         role: { nickname: getGameLocalized(gameKey, currentLang).name, game_uid: '' }
       };
-      getGameAuthCache(gameKey).roleRes = placeholder;
-      emit();
-      if (!gameConfig.uidFromRoles) return;
-      try {
-        const res = await gateway.getUserGameRoles(gameConfig.gameBiz);
-        if (disposed || gameSeq !== gameLoadSeq || reqSeq !== roleLoadSeq || currentGameKey !== gameKey) return;
-        if (res?.success && res.role?.game_uid) {
-          getGameAuthCache(gameKey).roleRes = res;
-          emit();
-        }
-      } catch {
-        // Keep the placeholder; check-in and redeem do not depend on this.
+      if (!gameConfig.uidFromRoles) {
+        getGameAuthCache(gameKey).roleRes = placeholder;
+        emit();
+        return;
       }
+      // Leave roleRes empty meanwhile so the badge says "Checking..." like other games.
+      let res = null;
+      try {
+        res = await gateway.getUserGameRoles(gameConfig.gameBiz);
+      } catch {
+        // Fall back to the placeholder; check-in and redeem do not depend on this.
+      }
+      if (disposed || gameSeq !== gameLoadSeq || reqSeq !== roleLoadSeq || currentGameKey !== gameKey) return;
+      getGameAuthCache(gameKey).roleRes = res?.success && res.role?.game_uid ? res : placeholder;
+      emit();
       return;
     }
 
