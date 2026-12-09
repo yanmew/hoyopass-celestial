@@ -9,7 +9,7 @@ Community fork of [HoYoPass](https://chromewebstore.google.com/) by **zyanpoyo**
 - Store `key`/`update_url` removed so it loads as an independent unpacked extension.
 - **Petit Planet**: HoYoLAB daily check-in (`act_id e202611201450041`, `x-rpc-signgame: hyg`).
 - **Arknights: Endfield**: SKPORT daily check-in using your Gryphline web login (OAuth grant → cred → signed attendance).
-- **Petit Planet codes**: redeemed automatically through the official web redemption API (`sg-public-api.hoyoverse.com/common/apicdkey/api/webExchangeCdkey`, `game_biz=hyg_global`, same as planet.hoyoverse.com/redeem); the code list comes from Pocket Tactics.
+- **Petit Planet codes**: redeemed automatically through the official web redemption API (`hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkey`, `game_biz=hyg_global`, same as planet.hoyoverse.com/redeem); the code list merges hoyo-codes, Crimson Witch and Pocket Tactics.
 - **Endfield codes** (in-game only): there is no web redemption, so the extension polls a public code list every 15 minutes, notifies you about new codes, and shows them in the popup — click a code to copy it and mark it as used.
 - Login errors retry hourly instead of every 24 h; catch-up also runs on every background wake.
 - Reloads itself once if the browser keeps an outdated background worker after an update.
@@ -30,7 +30,7 @@ No git needed:
 
 - Petit Planet check-in values: [torikushiii/hoyolab-auto](https://github.com/torikushiii/hoyolab-auto).
 - SKPORT flow: [vermilion10/akef-checkin](https://github.com/vermilion10/akef-checkin), [torikushiii/endfield-auto](https://github.com/torikushiii/endfield-auto).
-- Code lists: [Pocket Tactics](https://www.pockettactics.com/) (parsed from the public page).
+- Code lists: [hoyo-codes](https://hoyo-codes.seria.moe/), [Crimson Witch](https://www.crimsonwitch.com/codes) and [Pocket Tactics](https://www.pockettactics.com/), merged; any one source failing does not stop the others.
 
 ## License
 

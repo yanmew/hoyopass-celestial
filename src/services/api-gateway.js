@@ -369,7 +369,7 @@ export function createApiGateway({
   }
 
   async function fetchValidCodes(gameKey = DEFAULT_GAME_KEY) {
-    if (GAMES[gameKey]?.codeSourceUrl) {
+    if (GAMES[gameKey]?.codeSourceUrl || GAMES[gameKey]?.crimsonWitchSlug) {
       const details = await fetchManualCodeDetails(GAMES[gameKey]);
       return details.map(d => d.code).filter(isValidCode);
     }

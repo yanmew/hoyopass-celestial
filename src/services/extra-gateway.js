@@ -19,7 +19,8 @@ const ALLOWED_HOSTS = new Set([
   'as.gryphline.com',
   'zonai.skport.com',
   'www.pockettactics.com',
-  'hoyo-codes.seria.moe'
+  'hoyo-codes.seria.moe',
+  'www.crimsonwitch.com'
 ]);
 
 const TIMEOUT_MS = 15000;
@@ -226,6 +227,68 @@ async function fetchHoyoCodesApi(param) {
   return out;
 }
 
+// Crimson Witch (Next.js) embeds the full list as `initialCodes` in the RSC flight
+// payload (self.__next_f.push([1,"..."])); the static HTML says "no active codes".
+function sliceJsonArray(text, start) {
+  let depth = 0;
+  let inStr = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (c === '\\') i++;
+      else if (c === '"') inStr = false;
+    } else if (c === '"') inStr = true;
+    else if (c === '[') depth++;
+    else if (c === ']' && --depth === 0) return text.slice(start, i + 1);
+  }
+  return null;
+}
+
+export function parseCrimsonWitchPage(html, nowMs = Date.now()) {
+  let flight = '';
+  const pushRe = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+  let m;
+  while ((m = pushRe.exec(html))) {
+    try { flight += JSON.parse(m[1]); } catch { /* skip malformed chunk */ }
+  }
+  let list = null;
+  for (const text of [flight, html]) {
+    const at = text.indexOf('"initialCodes":[');
+    if (at < 0) continue;
+    const arr = sliceJsonArray(text, at + '"initialCodes":'.length);
+    if (!arr) continue;
+    try { list = JSON.parse(arr); break; } catch { /* try next */ }
+  }
+  if (!Array.isArray(list)) throw new Error('PARSE_ERROR: Crimson Witch code list not found.');
+
+  const out = [];
+  for (const item of list) {
+    const code = String(item?.code || '').trim().toUpperCase();
+    if (!CODE_RE.test(code)) continue;
+    const expires = item?.expires ? Date.parse(item.expires) : NaN;
+    const starts = item?.start_date ? Date.parse(item.start_date) : NaN;
+    if (Number.isFinite(expires) && expires <= nowMs) continue;
+    if (Number.isFinite(starts) && starts > nowMs) continue;
+    const reward = Array.isArray(item?.rewards)
+      ? item.rewards.map(r => `${r?.item ?? ''}${r?.qty ? ` x${r.qty}` : ''}`.trim()).filter(Boolean).join(', ')
+      : '';
+    out.push({ code, reward: reward.slice(0, 160) });
+  }
+  return out;
+}
+
+async function fetchCrimsonWitch(slug) {
+  const resp = await guardedFetch(`https://www.crimsonwitch.com/codes/${encodeURIComponent(slug)}`, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store'
+  });
+  if (!resp.ok) throw new Error(`HTTP_ERROR_${resp.status}`);
+  const text = await resp.text();
+  if (text.length > MAX_PAGE_BYTES) throw new Error('SECURITY_ERROR: Code page too large.');
+  return parseCrimsonWitchPage(text);
+}
+
 async function fetchCodePage(url) {
   const resp = await guardedFetch(url, {
     credentials: 'omit',
@@ -245,6 +308,7 @@ async function fetchCodePage(url) {
 export async function fetchManualCodeDetails(gameConfig) {
   const sources = [];
   if (gameConfig?.hoyoCodesParam) sources.push(fetchHoyoCodesApi(gameConfig.hoyoCodesParam));
+  if (gameConfig?.crimsonWitchSlug) sources.push(fetchCrimsonWitch(gameConfig.crimsonWitchSlug));
   if (gameConfig?.codeSourceUrl) sources.push(fetchCodePage(gameConfig.codeSourceUrl));
   if (sources.length === 0) return [];
 

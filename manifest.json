@@ -31,6 +31,7 @@
     "https://hoyo-codes.seria.moe/*",
     "https://sg-act-public-api.hoyolab.com/*",
     "https://www.pockettactics.com/*",
+    "https://www.crimsonwitch.com/*",
     "https://web-api.gryphline.com/*",
     "https://as.gryphline.com/*",
     "https://zonai.skport.com/*"
@@ -51,7 +52,7 @@
     "declarativeNetRequestWithHostAccess"
   ],
   "short_name": "HoYoPass",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "declarative_net_request": {
     "rule_resources": [
       {
