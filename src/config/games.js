@@ -128,9 +128,11 @@ export const GAMES = Object.freeze({
     gaKey: 'petit',
     iconPath: '/assets/icons/petitplanet.png',
     gameBiz: 'hyg_global',
-    // Fork: no role lookup (game_biz not exposed); check-in endpoint verified against
+    // Fork: no role gate for check-in; check-in endpoint verified against
     // torikushiii/hoyolab-auto (act_id e202611201450041, x-rpc-signgame: hyg).
     skipRoleCheck: true,
+    // The role lookup does answer for hyg_global (redeem uses it); the popup shows its UID.
+    uidFromRoles: true,
     // Web redemption: planet.hoyoverse.com/redeem loads gs.hoyoverse.com/lib/web-cdkey-exchange/hyg,
     // whose CDKEY_API_CONFIG maps hyg_global to hyg-sdk-os (not the shared sg-public-api).
     exchangeHost: 'https://hyg-sdk-os.hoyoverse.com',

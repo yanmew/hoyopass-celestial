@@ -496,14 +496,27 @@ export function createPopupController(adapter) {
     if (!gameConfig) return;
 
     if (gameConfig.skipRoleCheck) {
-      // Fork: no HoYoLAB role lookup for these games.
-      getGameAuthCache(gameKey).roleRes = {
+      // Fork: no role gate for these games; some (Petit Planet) still expose the
+      // role through getUserGameRolesByCookie, so show its UID when the lookup works.
+      const placeholder = {
         success: true,
         status: 'OK',
         retcode: 0,
         role: { nickname: getGameLocalized(gameKey, currentLang).name, game_uid: '' }
       };
+      getGameAuthCache(gameKey).roleRes = placeholder;
       emit();
+      if (!gameConfig.uidFromRoles) return;
+      try {
+        const res = await gateway.getUserGameRoles(gameConfig.gameBiz);
+        if (disposed || gameSeq !== gameLoadSeq || reqSeq !== roleLoadSeq || currentGameKey !== gameKey) return;
+        if (res?.success && res.role?.game_uid) {
+          getGameAuthCache(gameKey).roleRes = res;
+          emit();
+        }
+      } catch {
+        // Keep the placeholder; check-in and redeem do not depend on this.
+      }
       return;
     }
 
