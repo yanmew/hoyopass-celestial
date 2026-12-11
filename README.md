@@ -13,6 +13,7 @@ Community fork of [HoYoPass](https://chromewebstore.google.com/) by **zyanpoyo**
 - **Endfield codes** (in-game only): there is no web redemption, so the extension polls a public code list every 15 minutes, notifies you about new codes, and shows them in the popup — click a code to copy it and mark it as used.
 - Login errors retry hourly instead of every 24 h; catch-up also runs on every background wake.
 - Reloads itself once if the browser keeps an outdated background worker after an update.
+- **Code checker** (1.5.0): paste any text (e.g. an X post) in the popup and the extension highlights the codes it already knows (redeemed, marked, known-but-untried, expired…); a dashed code means the extension does not have it. A collapsible **Redemption history** lists every redeemed/marked code per game.
 
 ## Install
 

@@ -311,6 +311,28 @@
         </details>
       </section>
 
+      <!-- Fork: code checker — paste text, highlight codes the extension already knows -->
+      <section id="code-checker-card" class="control-card feature-card code-checker-card" aria-labelledby="cc-heading">
+        <div class="card-header">
+          <h2 id="cc-heading" class="card-title">
+            <span class="card-icon" aria-hidden="true">🔎</span>
+            <span>Code checker</span>
+          </h2>
+          <span id="cc-count" class="cc-count" aria-live="polite"></span>
+        </div>
+        <textarea id="cc-input" class="cc-input" rows="5" spellcheck="false" autocomplete="off" aria-label="Text to check for codes" placeholder="Paste a post, message or list of codes…"></textarea>
+        <div class="cc-actions">
+          <p class="cc-hint">Known codes are highlighted. A <span class="cc-chip cc-none cc-sample">dashed</span> code is not known to the extension — click it to copy.</p>
+          <button id="cc-clear" class="cc-clear" type="button" hidden>Clear</button>
+        </div>
+        <div id="cc-preview" class="cc-preview" aria-label="Pasted text with detected codes highlighted" hidden></div>
+        <ul id="cc-summary" class="cc-summary"></ul>
+        <details id="cc-history" class="cc-history">
+          <summary>Redemption history (<span id="cc-history-count">0</span>)</summary>
+          <div id="cc-history-body" class="cc-history-body"></div>
+        </details>
+      </section>
+
       <!-- 実行ログ -->
       <details id="logs-accordion" class="logs-accordion">
         <summary class="logs-summary">
@@ -356,5 +378,6 @@
 
   <script src="popup.js" type="module"></script>
   <script type="module" src="manual-codes-panel.js"></script>
+  <script type="module" src="code-checker-panel.js"></script>
 </body>
 </html>
